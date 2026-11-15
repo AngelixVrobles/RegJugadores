@@ -1,12 +1,13 @@
 # RegJugadores
 
-> App **Android nativa** para registrar jugadores, partidas y logros, con un juego de **Tic-Tac-Toe** integrado. Construida con Jetpack Compose, Room y arquitectura MVVM.
+> App **Android nativa** para registrar jugadores, partidas y logros, con un juego de **Tic-Tac-Toe** integrado que guarda cada resultado. Construida con Jetpack Compose, Room y MVVM.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
 ![Material 3](https://img.shields.io/badge/Material%203-757575?logo=materialdesign&logoColor=white)
 ![Room](https://img.shields.io/badge/Room%20DB-003B57?logo=sqlite&logoColor=white)
 ![minSdk](https://img.shields.io/badge/minSdk-26-green)
+![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
 ![Portada](docs/hero.png)
 
@@ -14,31 +15,40 @@
 
 ## Qué es
 
-App Android que gestiona **jugadores**, **partidas** y **logros** con persistencia local, e incluye un **Tic-Tac-Toe** jugable que registra los resultados. Es un proyecto para practicar el stack moderno de Android (Compose + Room + MVVM) con una arquitectura limpia por capas.
+App Android que gestiona **jugadores**, **partidas** y **logros** con persistencia local, e incluye un **Tic-Tac-Toe** jugable que guarda cada partida con su ganador o como empate. Es un proyecto para practicar el stack moderno de Android: Compose, Room y MVVM con repositorios.
 
 ## Funcionalidades
 
-- **Registro y edición de jugadores** (con validación de nombres duplicados).
-- **Registro de partidas** con jugadores asociados (relación muchos-a-muchos).
-- **Sistema de logros** registrables y consultables.
-- **Tic-Tac-Toe** jugable integrado.
-- **Persistencia local** con Room (sobrevive al cierre de la app).
-- **Navegación** entre pantallas con barra inferior personalizada.
+- **Jugadores:** registro y edición, sin nombres repetidos (la comparación no distingue mayúsculas).
+- **Partidas entre dos jugadores** con su ganador o empate; cada partida trae a sus jugadores con `@Relation` de Room.
+- **Logros** por jugador, que se registran y se consultan.
+- **Tic-Tac-Toe** jugable: al terminar, la partida se guarda sola.
+- **Persistencia local** con Room: los datos sobreviven al cierre de la app.
+- **Navegación** entre pantallas con una barra inferior propia.
 
 ## Arquitectura
 
-Sigue el patrón **MVVM** recomendado por Google, con separación por capas:
+MVVM con repositorios, en el paquete `com.example.regjugadores`:
 
 ```
-ui/            → Pantallas (Compose) + ViewModels + Factories
-  theme/       → Color, tipografía y tema Material 3
-navigation/    → NavHost, rutas y barra de navegación
+MainActivity.kt
 data/
-  local/       → Entidades Room, DAOs y base de datos
-  repository/  → Repositorios (capa entre ViewModel y DAO)
+  local/        Entidades Room (Jugador, Partida, Logro), DAOs, la base de datos
+                y PartidaConJugadores
+  repository/   Repositorios: la capa entre los ViewModels y los DAOs
+  Navigation/   NavHost, rutas y la barra inferior
+ui/theme/       Pantallas en Compose, ViewModels y sus Factories, junto con el
+                tema Material 3
 ```
 
-**Flujo de datos reactivo:** `Room (Flow)` → `Repository` → `ViewModel (StateFlow)` → `UI (Compose)`. La UI se recompone automáticamente al cambiar los datos.
+**Flujo de datos:** jugadores y logros llegan a la UI como `Flow` de Room → `Repository` → `ViewModel (StateFlow)` → `Compose`, y la pantalla se recompone sola al cambiar los datos. Las partidas se cargan bajo demanda con funciones `suspend`.
+
+## Lo que ordenaría a continuación
+
+- Separar las pantallas y los ViewModels del tema (`ui/screens`, `ui/viewmodel`) y llevar la navegación de `data/` a `ui/`.
+- Cambiar el paquete `com.example` por uno propio.
+- Hacer reactivas también las partidas, con `Flow` en `PartidaDao`.
+- Añadir pruebas de lo que tiene lógica: la validación de nombres repetidos y quién gana el Tic-Tac-Toe.
 
 ## Stack tecnológico
 
@@ -48,21 +58,22 @@ data/
 | UI | Jetpack Compose, Material 3 |
 | Arquitectura | MVVM + Repository pattern |
 | Estado | StateFlow + Coroutines (`viewModelScope`, `stateIn`) |
-| Persistencia | Room (entidades, DAOs, relaciones) |
+| Persistencia | Room (entidades, DAOs, `@Relation`) |
 | Navegación | Navigation Compose |
 | Ciclo de vida | Lifecycle / ViewModel |
 
 ## Cómo ejecutar
 
-```bash
-# Requisitos: Android Studio (Hedgehog+) y un emulador o dispositivo (Android 8.0 / API 26+)
+Requisitos: Android Studio (Hedgehog o más reciente) y un emulador o un teléfono con Android 8.0 (API 26) o superior.
+
 1. Clona el repositorio.
 2. Ábrelo en Android Studio y deja que sincronice Gradle.
-3. Pulsa Run sobre un emulador o dispositivo.
-```
+3. Pulsa **Run** sobre el emulador o el teléfono.
+
+## Licencia
+
+[MIT](LICENSE): puedes usar, copiar y modificar el código, citando al autor.
 
 ---
 
-### Autor
-
-**Angelix Vásquez** · [GitHub](https://github.com/AngelixVrobles)
+**Angelix Vásquez R.** · [GitHub](https://github.com/AngelixVrobles)
